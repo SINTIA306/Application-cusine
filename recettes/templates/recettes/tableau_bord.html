@@ -1,0 +1,209 @@
+
+{% extends 'recettes/base.html' %}
+
+{% block title %}Mon Tableau de Bord - Cuisine Maison{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 40px 0;">
+    <div class="container">
+        <h1 class="text-center"><i class="fas fa-tachometer-alt"></i> Mon Tableau de Bord</h1>
+        <p class="text-center lead">Bienvenue {{ user.username }} !</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Statistiques principales -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                    <h3 class="mb-0">{{ total_recettes }}</h3>
+                    <p class="text-muted">Recette(s) publiée(s)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-comments fa-3x text-success mb-3"></i>
+                    <h3 class="mb-0">{{ total_commentaires }}</h3>
+                    <p class="text-muted">Commentaire(s) laissé(s)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-trophy fa-3x text-warning mb-3"></i>
+                    <h3 class="mb-0">{{ recettes_notees.count }}</h3>
+                    <p class="text-muted">Recette(s) notée(s)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Mes dernières recettes -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-clock"></i> Mes dernières recettes</h4>
+                </div>
+                <div class="card-body">
+                    {% if dernieres_recettes %}
+                        <ul class="list-group list-group-flush">
+                            {% for recette in dernieres_recettes %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a href="{% url 'detail_recette' recette.pk %}" class="text-decoration-none">
+                                            <strong>{{ recette.titre }}</strong>
+                                        </a>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar"></i> {{ recette.date_creation|date:"d/m/Y" }}
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'modifier_recette' recette.pk %}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted text-center">Aucune recette publiée</p>
+                        <div class="text-center">
+                            <a href="{% url 'ajouter_recette' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Ajouter une recette
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recettes par catégorie -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-chart-pie"></i> Mes recettes par catégorie</h4>
+                </div>
+                <div class="card-body">
+                    {% if recettes_par_categorie %}
+                        <ul class="list-group list-group-flush">
+                            {% for cat in recettes_par_categorie %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ cat.categorie__nom }}
+                                    <span class="badge bg-primary rounded-pill">{{ cat.count }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted text-center">Aucune statistique disponible</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Mes recettes les mieux notées -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-star"></i> Mes recettes les mieux notées</h4>
+                </div>
+                <div class="card-body">
+                    {% if recettes_notees %}
+                        <ul class="list-group list-group-flush">
+                            {% for recette in recettes_notees %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <a href="{% url 'detail_recette' recette.pk %}" class="text-decoration-none">
+                                                <strong>{{ recette.titre }}</strong>
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ recette.nb_commentaires }} avis
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fas fa-star"></i> {{ recette.note_moyenne|floatformat:1 }}/5
+                                        </span>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted text-center">Aucune recette notée pour le moment</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Mes derniers commentaires -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-comment"></i> Mes derniers commentaires</h4>
+                </div>
+                <div class="card-body">
+                    {% if derniers_commentaires %}
+                        <ul class="list-group list-group-flush">
+                            {% for commentaire in derniers_commentaires %}
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <a href="{% url 'detail_recette' commentaire.recette.pk %}" class="text-decoration-none">
+                                            <strong>{{ commentaire.recette.titre }}</strong>
+                                        </a>
+                                        <div class="text-warning">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= commentaire.note %}
+                                                    <i class="fas fa-star"></i>
+                                                {% else %}
+                                                    <i class="far fa-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <p class="mb-1 small">{{ commentaire.contenu|truncatewords:15 }}</p>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> {{ commentaire.date_creation|date:"d/m/Y" }}
+                                    </small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted text-center">Aucun commentaire pour le moment</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h4 class="mb-0"><i class="fas fa-bolt"></i> Actions rapides</h4>
+                </div>
+                <div class="card-body text-center">
+                    <a href="{% url 'ajouter_recette' %}" class="btn btn-primary btn-lg me-2 mb-2">
+                        <i class="fas fa-plus-circle"></i> Ajouter une recette
+                    </a>
+                    <a href="{% url 'liste_recettes' %}" class="btn btn-info btn-lg me-2 mb-2">
+                        <i class="fas fa-search"></i> Parcourir les recettes
+                    </a>
+                    <a href="{% url 'accueil' %}" class="btn btn-success btn-lg mb-2">
+                        <i class="fas fa-home"></i> Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+
+
+{% extends 'recettes/base.html' %}
+
+{% block title %}Accueil - Cuisine Maison{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-utensils"></i> Bienvenue sur Cuisine Maison
+        </h1>
+        <p class="lead mb-4">Découvrez et partagez vos meilleures recettes</p>
+        <a href="{% url 'liste_recettes' %}" class="btn btn-light btn-lg me-2">
+            <i class="fas fa-search"></i> Explorer les recettes
+        </a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'ajouter_recette' %}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-plus"></i> Ajouter une recette
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <!-- Catégories -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4"><i class="fas fa-list"></i> Catégories</h2>
+        </div>
+        {% for categorie in categories %}
+            <div class="col-md-3 mb-3">
+                <a href="{% url 'liste_recettes' %}?categorie={{ categorie.id }}" class="text-decoration-none">
+                    <div class="card text-center h-100">
+                        <div class="card-body">
+                            <i class="fas fa-circle fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">{{ categorie.nom }}</h5>
+                            <p class="text-muted small">{{ categorie.recettes.count }} recette(s)</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> Aucune catégorie disponible. 
+                    <a href="{% url 'admin:index' %}">Ajoutez-en depuis l'admin</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recettes récentes -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4"><i class="fas fa-clock"></i> Recettes récentes</h2>
+        </div>
+        {% for recette in recettes_recentes %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if recette.image %}
+                        <img src="{{ recette.image.url }}" class="card-img-top" alt="{{ recette.titre }}">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-image fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ recette.titre }}</h5>
+                        <p class="card-text text-muted small">{{ recette.description|truncatewords:15 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge badge-difficulty badge-{{ recette.difficulte }}">
+                                {{ recette.get_difficulte_display }}
+                            </span>
+                            <small class="text-muted">
+                                <i class="fas fa-clock"></i> {{ recette.temps_preparation|add:recette.temps_cuisson }} min
+                            </small>
+                        </div>
+                        <a href="{% url 'detail_recette' recette.pk %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-eye"></i> Voir la recette
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning text-center">
+                    <i class="fas fa-exclamation-triangle"></i> Aucune recette disponible pour le moment.
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'ajouter_recette' %}">Soyez le premier à en ajouter une !</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if recettes_recentes %}
+        <div class="text-center mb-5">
+            <a href="{% url 'liste_recettes' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right"></i> Voir toutes les recettes
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

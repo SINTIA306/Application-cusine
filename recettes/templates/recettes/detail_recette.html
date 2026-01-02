@@ -1,0 +1,217 @@
+{% extends 'recettes/base.html' %}
+
+{% block title %}{{ recette.titre }} - Cuisine Maison{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- En-tête de la recette -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'accueil' %}">Accueil</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'liste_recettes' %}">Recettes</a></li>
+                    <li class="breadcrumb-item active">{{ recette.titre }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Image et informations principales -->
+        <div class="col-md-5 mb-4">
+            {% if recette.image %}
+                <img src="{{ recette.image.url }}" class="img-fluid rounded shadow" alt="{{ recette.titre }}">
+            {% else %}
+                <div class="bg-secondary rounded shadow d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-image fa-5x text-white"></i>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-7">
+            <h1 class="mb-3">{{ recette.titre }}</h1>
+            
+            <!-- Badges -->
+            <div class="mb-3">
+                <span class="badge bg-info text-dark me-2">{{ recette.categorie.nom }}</span>
+                <span class="badge badge-difficulty badge-{{ recette.difficulte }}">
+                    {{ recette.get_difficulte_display }}
+                </span>
+                
+                <!-- Bouton Favori avec animation -->
+                {% if user.is_authenticated %}
+                    <a href="{% url 'toggle_favori' recette.pk %}" class="btn btn-sm ms-3 btn-favori" id="btn-favori">
+                        {% if is_favori %}
+                            <i class="fas fa-heart text-danger"></i> Retirer des favoris
+                        {% else %}
+                            <i class="far fa-heart"></i> Ajouter aux favoris
+                        {% endif %}
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <p class="lead">{{ recette.description }}</p>
+
+            <!-- Informations -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                            <p class="mb-0"><strong>Préparation</strong></p>
+                            <p class="text-muted">{{ recette.temps_preparation }} min</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-fire fa-2x text-danger mb-2"></i>
+                            <p class="mb-0"><strong>Cuisson</strong></p>
+                            <p class="text-muted">{{ recette.temps_cuisson }} min</p>
+                        </div>
+                        <div class="col-4">
+                            <i class="fas fa-users fa-2x text-success mb-2"></i>
+                            <p class="mb-0"><strong>Portions</strong></p>
+                            <p class="text-muted">{{ recette.portions }} personnes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Note moyenne -->
+            {% if note_moyenne %}
+                <div class="alert alert-info">
+                    <i class="fas fa-star text-warning"></i> 
+                    Note moyenne : <strong>{{ note_moyenne|floatformat:1 }}/5</strong>
+                    ({{ commentaires.count }} avis)
+                </div>
+            {% endif %}
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+                {% if user.is_authenticated and recette.auteur == user %}
+                    <a href="{% url 'modifier_recette' recette.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                {% endif %}
+                <a href="{% url 'liste_recettes' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </a>
+            </div>
+
+            <!-- Auteur et date -->
+            <div class="mt-4 text-muted small">
+                <p class="mb-1">
+                    <i class="fas fa-user"></i> Par <strong>{{ recette.auteur.username }}</strong>
+                </p>
+                <p class="mb-0">
+                    <i class="fas fa-calendar"></i> {{ recette.date_creation|date:"d/m/Y à H:i" }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Ingrédients -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-list"></i> Ingrédients</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for ingredient in recette.ingredients.splitlines %}
+                            <li class="list-group-item">
+                                <i class="fas fa-check text-success"></i> {{ ingredient }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0"><i class="fas fa-tasks"></i> Instructions</h3>
+                </div>
+                <div class="card-body">
+                    {% for instruction in recette.instructions.splitlines %}
+                        <div class="mb-3">
+                            <span class="badge bg-primary me-2">{{ forloop.counter }}</span>
+                            {{ instruction }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Section commentaires -->
+    <div class="row">
+        <div class="col-md-12">
+            <h3 class="mb-4"><i class="fas fa-comments"></i> Commentaires ({{ commentaires.count }})</h3>
+
+            <!-- Formulaire d'ajout de commentaire -->
+            {% if user.is_authenticated %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Laisser un commentaire</h5>
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {{ form.note.label_tag }}
+                                {{ form.note }}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.contenu.label_tag }}
+                                {{ form.contenu }}
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Publier
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    <a href="{% url 'login' %}">Connectez-vous</a> pour laisser un commentaire.
+                </div>
+            {% endif %}
+
+            <!-- Liste des commentaires -->
+            {% for commentaire in commentaires %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong>{{ commentaire.auteur.username }}</strong>
+                                <div class="text-warning">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= commentaire.note %}
+                                            <i class="fas fa-star"></i>
+                                        {% else %}
+                                            <i class="far fa-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ commentaire.date_creation|date:"d/m/Y" }}</small>
+                        </div>
+                        <p class="mb-0">{{ commentaire.contenu }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-secondary">
+                    <i class="fas fa-comment-slash"></i> Aucun commentaire pour le moment. Soyez le premier !
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

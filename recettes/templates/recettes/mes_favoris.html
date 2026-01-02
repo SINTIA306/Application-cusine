@@ -1,0 +1,127 @@
+{% extends 'recettes/base.html' %}
+
+{% block title %}Mes Favoris - Cuisine Maison{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding: 40px 0;">
+    <div class="container">
+        <h1 class="text-center"><i class="fas fa-heart"></i> Mes Recettes Favorites</h1>
+        <p class="text-center lead">Retrouvez toutes vos recettes préférées</p>
+    </div>
+</div>
+
+<div class="container">
+    {% if favoris %}
+        <div class="row mb-3">
+            <div class="col-12">
+                <p class="text-muted">
+                    <i class="fas fa-info-circle"></i> Vous avez <strong>{{ favoris.count }}</strong> recette(s) favorite(s)
+                </p>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for favori in favoris %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if favori.recette.image %}
+                            <img src="{{ favori.recette.image.url }}" class="card-img-top" alt="{{ favori.recette.titre }}">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="fas fa-image fa-3x text-white"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Badge Favori animé -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-danger" style="font-size: 1.2rem;">
+                                <i class="fas fa-heart"></i>
+                            </span>
+                        </div>
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ favori.recette.titre }}</h5>
+                            <p class="card-text text-muted small">{{ favori.recette.description|truncatewords:15 }}</p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-info text-dark">{{ favori.recette.categorie.nom }}</span>
+                                <span class="badge badge-difficulty badge-{{ favori.recette.difficulte }}">
+                                    {{ favori.recette.get_difficulte_display }}
+                                </span>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ favori.recette.temps_preparation|add:favori.recette.temps_cuisson }} min
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-users"></i> {{ favori.recette.portions }} pers.
+                                </small>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> Ajouté le {{ favori.date_ajout|date:"d/m/Y" }}
+                                </small>
+                                <div>
+                                    <a href="{% url 'detail_recette' favori.recette.pk %}" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Voir
+                                    </a>
+                                    <a href="{% url 'toggle_favori' favori.recette.pk %}" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="card text-center shadow-sm">
+                    <div class="card-body p-5">
+                        <i class="fas fa-heart-broken fa-5x text-muted mb-4"></i>
+                        <h3 class="mb-3">Aucun favori pour le moment</h3>
+                        <p class="text-muted mb-4">
+                            Parcourez nos recettes et cliquez sur le cœur pour ajouter vos favorites !
+                        </p>
+                        <a href="{% url 'liste_recettes' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-search"></i> Découvrir les recettes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="text-center mt-4 mb-5">
+        <a href="{% url 'accueil' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
+    </div>
+</div>
+
+<style>
+    .btn-favori {
+        animation: heartBeat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartBeat {
+        0%, 100% {
+            transform: scale(1);
+        }
+        10%, 30% {
+            transform: scale(0.9);
+        }
+        20%, 40%, 50%, 60%, 70%, 80% {
+            transform: scale(1.1);
+        }
+    }
+
+    .position-absolute .badge {
+        animation: pulse 2s infinite;
+    }
+</style>
+{% endblock %}
